@@ -11,8 +11,34 @@
     };
     spinner();
     
-    // Initiate the wowjs
-    new WOW().init();
+    // Aparición al hacer scroll: usa las clases de animate.css que ya tiene el HTML
+    // (wow fadeInUp, data-wow-delay). Reemplaza a wow.js, cuyo CDN dejó de existir.
+    (function () {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('.wow'));
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!boxes.length || reduce || !('IntersectionObserver' in window)) {
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                var box = entry.target;
+                var delay = box.getAttribute('data-wow-delay');
+                if (delay) {
+                    box.style.animationDelay = delay;
+                }
+                box.style.visibility = 'visible';
+                box.classList.add('animated');
+                observer.unobserve(box);
+            });
+        }, { rootMargin: '0px 0px -10% 0px' });
+        boxes.forEach(function (box) {
+            box.style.visibility = 'hidden';
+            observer.observe(box);
+        });
+    })();
 
     // Sticky Navbar
     $(window).scroll(function () {
